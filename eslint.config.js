@@ -7,7 +7,6 @@ module.exports = [
     {
         ignores: ['node_modules/**', 'logs/**', '.env', 'package-lock.json'],
     },
-    // Базовые правила JS
     js.configs.recommended,
     {
         files: ['**/*.js'],
