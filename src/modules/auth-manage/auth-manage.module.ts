@@ -1,0 +1,18 @@
+import { Module } from '@nestjs/common';
+import { UserService } from './user/services/user.service.js';
+import { UserController } from './user/controller/user.controller.js';
+import { User } from './user/entity/user.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CoreModule } from '../../core/core-module.js';
+import { AuthController } from './auth/controller/auth.controller.js';
+import { GoogleStrategy } from './auth-guard/google.strategy.js';
+import { AuthService } from './auth/service/auth.service.js';
+import { JwtStrategy } from './auth-guard/jwt.strategy.js';
+
+@Module({
+    imports: [TypeOrmModule.forFeature([User]), CoreModule],
+    providers: [AuthService, UserService, JwtStrategy, GoogleStrategy],
+    controllers: [UserController, AuthController],
+    exports: [UserService, AuthService],
+})
+export class AuthManageModule {}
