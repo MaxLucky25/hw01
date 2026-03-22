@@ -9,7 +9,7 @@ export default [
         ignores: [
             'node_modules/**',
             'logs/**',
-            '.env',
+            '.env.production',
             'package-lock.json',
             'dist/**',
         ],

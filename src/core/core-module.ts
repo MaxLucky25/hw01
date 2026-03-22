@@ -5,11 +5,15 @@ import { AppErrorFilter } from './exception-filters/app-error.filter.js';
 import { EmailService } from './mailer/email.service.js';
 import { AppLogger } from './logger/logger.js';
 import { ValidationFilter } from './exception-filters/validation-error.filter.js';
+import { OptionalJwtGuard } from './guards/optional-jwt.guard.js';
+import { AdminGuard } from './guards/admin-guard.js';
 
 @Module({
     providers: [
         EmailService,
         AppLogger,
+        AdminGuard,
+        OptionalJwtGuard,
         {
             provide: APP_FILTER,
             useClass: UncaughtErrorFilter,
@@ -23,6 +27,6 @@ import { ValidationFilter } from './exception-filters/validation-error.filter.js
             useClass: AppErrorFilter,
         },
     ],
-    exports: [EmailService, AppLogger],
+    exports: [EmailService, AppLogger, AdminGuard, OptionalJwtGuard],
 })
 export class CoreModule {}

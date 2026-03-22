@@ -1,7 +1,7 @@
 import { registerAs } from '@nestjs/config';
 import Joi from 'joi';
 import { HTTP_STATUS_CODE } from '../core/constants/status-code.constants.js';
-import { AppError } from '../core/types/typed-error/app-error.js';
+import { AppError } from '../core/typed-error/app-error.js';
 
 export const DbConfig = registerAs('db', () => {
     const configs = {

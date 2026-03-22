@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
-import { AppError } from '../../../core/types/typed-error/app-error.js';
+import { AppError } from '../../../core/typed-error/app-error.js';
 import { HTTP_STATUS_CODE } from '../../../core/constants/status-code.constants.js';
 import { Strategy, ExtractJwt } from 'passport-jwt';
-import { UserService } from '../user/services/user.service.js';
+import { UserService } from '../user/service/user.service.js';
 import type { JwtPayload } from './interface/jwt-payload.interface.js';
 
 @Injectable()

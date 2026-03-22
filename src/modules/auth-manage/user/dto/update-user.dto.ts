@@ -10,7 +10,7 @@ import {
     FIRST_NAME_MIN_LENGTH,
     LAST_NAME_MAX_LENGTH,
     LAST_NAME_MIN_LENGTH,
-} from './constraints/users-constrains.js';
+} from './constraints/users-constraints.js';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateUserDto {

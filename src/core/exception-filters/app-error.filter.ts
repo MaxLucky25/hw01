@@ -1,4 +1,4 @@
-import { AppError } from '../types/typed-error/app-error.js';
+import { AppError } from '../typed-error/app-error.js';
 import {
     type ArgumentsHost,
     Catch,

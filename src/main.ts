@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app-module.js';
+import { AppModule } from './app.module.js';
 import { validationPipeSetup } from './config/validation-pipe.setup.js';
 import { swaggerConfig } from './config/swagger.config.js';
 import { ConfigService } from '@nestjs/config';

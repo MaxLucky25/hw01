@@ -1,7 +1,7 @@
 /node_modules
 /dist
 .idea
-.env
+.env.production
 .env.testing
 .husky/_/
 /logs

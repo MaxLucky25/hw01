@@ -1,7 +1,5 @@
 import { registerAs } from '@nestjs/config';
 import Joi from 'joi';
-import { AppError } from '../core/types/typed-error/app-error.js';
-import { HTTP_STATUS_CODE } from '../core/constants/status-code.constants.js';
 
 export const AppConfig = registerAs('app', () => {
     const configs = {
@@ -81,10 +79,7 @@ export const AppConfig = registerAs('app', () => {
     });
 
     if (error) {
-        throw new AppError(
-            `App config validation error ${error.message}`,
-            HTTP_STATUS_CODE.NOT_FOUND
-        );
+        throw new Error(`App config validation error ${error.message}`);
     }
 
     return value;

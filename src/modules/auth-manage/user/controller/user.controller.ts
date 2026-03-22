@@ -8,7 +8,7 @@ import {
     Req,
     UseGuards,
 } from '@nestjs/common';
-import { UserService } from '../services/user.service.js';
+import { UserService } from '../service/user.service.js';
 import { UpdateUserDto } from '../dto/update-user.dto.js';
 import {
     ApiBearerAuth,

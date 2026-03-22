@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AppError } from '../../../../core/types/typed-error/app-error.js';
+import { AppError } from '../../../../core/typed-error/app-error.js';
 import { HTTP_STATUS_CODE } from '../../../../core/constants/status-code.constants.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../entity/user.entity.js';
@@ -28,7 +28,7 @@ export class UserService {
     }
 
     async updateProfile(id: string, dto: UpdateUserType): Promise<void> {
-        const result = await this.userRepository.update({ id: id }, dto);
+        const result = await this.userRepository.update(id, dto);
         if (result.affected === 0) {
             throw new AppError('Profile not found', HTTP_STATUS_CODE.NOT_FOUND);
         }

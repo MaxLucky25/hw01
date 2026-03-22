@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../../user/entity/user.entity.js';
 import type { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
-import { AppError } from '../../../../core/types/typed-error/app-error.js';
+import { AppError } from '../../../../core/typed-error/app-error.js';
 import { HTTP_STATUS_CODE } from '../../../../core/constants/status-code.constants.js';
 import { UserRole } from '../../user/entity/enum/user-role.enum.js';
 import jwt from 'jsonwebtoken';
