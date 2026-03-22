@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Repository } from 'typeorm';
+import type { EntityManager, Repository } from 'typeorm';
 import { Vinyl } from '../entity/vinyls.entity.js';
 import { PaginatedViewDto } from '../../../core/dto/paginated-view.dto.js';
 import type { CreateVinylType, EditVinylType } from '../type/vinyl.type.js';
@@ -18,8 +18,16 @@ export class VinylService implements IVinylService {
         private readonly vinylRepository: Repository<Vinyl>
     ) {}
 
-    async saveVinyl(data: UpdateDataFromReview): Promise<void> {
-        await this.vinylRepository.save(data);
+    async saveVinyl(
+        vinylId: string,
+        payload: UpdateDataFromReview,
+        manager: EntityManager
+    ): Promise<void> {
+        await manager.save(Vinyl, {
+            id: vinylId,
+            averageScore: payload.averageScore,
+            firstReview: payload.firstReview,
+        });
     }
 
     async getAllVinyls(isAuth: boolean, query: VinylsQueryParams) {

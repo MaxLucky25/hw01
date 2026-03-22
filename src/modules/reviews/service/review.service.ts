@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { Review } from '../entity/review.entity.js';
-import type { Repository } from 'typeorm';
+import type { DataSource, EntityManager, Repository } from 'typeorm';
 import type { CreateReviewType } from '../type/review.types.js';
 import { AppError } from '../../../core/typed-error/app-error.js';
 import { HTTP_STATUS_CODE } from '../../../core/constants/status-code.constants.js';
@@ -18,7 +18,9 @@ export class ReviewService {
         @InjectRepository(Review)
         private readonly reviewRepository: Repository<Review>,
         @Inject(VINYL_SERVICE)
-        private readonly vinylService: IVinylService
+        private readonly vinylService: IVinylService,
+        @InjectDataSource()
+        private readonly dataSource: DataSource
     ) {}
 
     async createReview(
@@ -46,8 +48,12 @@ export class ReviewService {
             comment: data.comment,
         });
 
-        await this.reviewRepository.save(review);
-        await this.updateReviewDataInVinyl(vinylId);
+        await this.dataSource.transaction(async (manager) => {
+            await manager.save(Review, review);
+            const payload = await this.getPayloadForVinyls(manager, vinylId);
+            await this.vinylService.saveVinyl(vinylId, payload, manager);
+        });
+
         return { id: review.id };
     }
 
@@ -56,18 +62,23 @@ export class ReviewService {
         if (!review) {
             throw new AppError('Review not found', HTTP_STATUS_CODE.NOT_FOUND);
         }
+        const vinylId = review.vinylId;
 
-        await this.reviewRepository.delete(id);
-        await this.updateReviewDataInVinyl(review.vinylId);
+        await this.dataSource.transaction(async (manager) => {
+            await manager.delete(Review, id);
+            const payload = await this.getPayloadForVinyls(manager, vinylId);
+            await this.vinylService.saveVinyl(vinylId, payload, manager);
+        });
     }
 
     async getAllReviewForVinyl(vinylId: string, query: BaseQueryParam) {
-        const items = await this.reviewRepository.find({
-            where: { vinylId: vinylId },
-        });
-        const totalCount = await this.reviewRepository.count({
-            where: { vinylId: vinylId },
-        });
+        const [items, totalCount] = await this.reviewRepository
+            .createQueryBuilder('review')
+            .where('review.vinylId = :vinylId', { vinylId: vinylId })
+            .orderBy('review.createdAt', 'DESC')
+            .skip(query.skip())
+            .take(query.pageSize)
+            .getManyAndCount();
 
         return PaginatedViewDto.mapToView({
             page: query.pageNumber,
@@ -77,14 +88,16 @@ export class ReviewService {
         });
     }
 
-    private async updateReviewDataInVinyl(vinylId: string) {
-        const rawAvg = await this.reviewRepository
+    private async getPayloadForVinyls(manager: EntityManager, vinylId: string) {
+        const reviewRepo = manager.getRepository(Review);
+
+        const rawAvg = await reviewRepo
             .createQueryBuilder('review')
             .select('AVG(review.score)', 'avg')
             .where('review.vinylId = :vinylId', { vinylId })
             .getRawOne();
 
-        const review = await this.reviewRepository.findOne({
+        const review = await reviewRepo.findOne({
             where: { vinylId },
             order: { createdAt: 'ASC', id: 'ASC' },
         });
@@ -92,10 +105,6 @@ export class ReviewService {
         const averageScore = Number(rawAvg?.avg ?? 0) || 0;
         const firstReview = review ? { id: review.id } : null;
 
-        await this.vinylService.saveVinyl({
-            id: vinylId,
-            averageScore,
-            firstReview,
-        });
+        return { averageScore, firstReview };
     }
 }
