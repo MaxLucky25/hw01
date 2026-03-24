@@ -44,7 +44,6 @@ export class AuthService {
                 email: googleUser.email,
                 role: UserRole.USER,
             });
-
         }
 
         await this.userRepository.save(user);
