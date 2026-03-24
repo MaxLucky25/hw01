@@ -8,9 +8,15 @@ import { StripeService } from './service/stripe.service.js';
 import { PurchaseService } from './service/purchase.service.js';
 import { EmailService } from './mailer/email.service.js';
 import { PurchaseEventEmitter } from './discriber/purchase-event.emitter.js';
+import { LogsModule } from '../logs/logs.module.js';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Purchase]), CoreModule, VinylModule],
+    imports: [
+        TypeOrmModule.forFeature([Purchase]),
+        CoreModule,
+        VinylModule,
+        LogsModule,
+    ],
     controllers: [PurchaseController],
     providers: [
         PurchaseService,

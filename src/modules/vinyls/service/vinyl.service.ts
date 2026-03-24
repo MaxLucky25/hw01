@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import { Vinyl } from '../entity/vinyls.entity.js';
@@ -10,12 +10,18 @@ import { VinylsQueryParams } from '../dto/vinyls-query-param.dto.js';
 import { VinylSortBy } from '../dto/enum/vinyl-sort-by.enum.js';
 import type { UpdateDataFromReview } from '../type/update-data-from-review.js';
 import type { IVinylService } from '../interface/service-interface/vinyl-service.interface.js';
+import {
+    type ILogsService,
+    LOGS_SERVICE,
+} from '../../logs/service-interface/logs.service.interface.js';
+import { LogAction } from '../../logs/entity/enum/log-action.enum.js';
 
 @Injectable()
 export class VinylService implements IVinylService {
     constructor(
         @InjectRepository(Vinyl)
-        private readonly vinylRepository: Repository<Vinyl>
+        private readonly vinylRepository: Repository<Vinyl>,
+        @Inject(LOGS_SERVICE) private readonly logsService: ILogsService
     ) {}
 
     async getByIdOrFail(id: string): Promise<Vinyl> {
@@ -29,12 +35,20 @@ export class VinylService implements IVinylService {
     async saveVinyl(
         vinylId: string,
         payload: UpdateDataFromReview,
-        manager: EntityManager
+        manager: EntityManager,
+        userId: string
     ): Promise<void> {
         await manager.save(Vinyl, {
             id: vinylId,
             averageScore: payload.averageScore,
             firstReview: payload.firstReview,
+        });
+
+        await this.logsService.write({
+            action: LogAction.UPDATE,
+            entityName: 'Vinyls',
+            entityId: vinylId,
+            userId: userId,
         });
     }
 
@@ -77,7 +91,10 @@ export class VinylService implements IVinylService {
         });
     }
 
-    async createVinyl(data: CreateVinylType): Promise<{ id: string }> {
+    async createVinyl(
+        data: CreateVinylType,
+        userId: string
+    ): Promise<{ id: string }> {
         const newVinyl = this.vinylRepository.create({
             price: data.price,
             image: data.image,
@@ -87,20 +104,45 @@ export class VinylService implements IVinylService {
         });
 
         const saved = await this.vinylRepository.save(newVinyl);
+
+        await this.logsService.write({
+            action: LogAction.CREATE,
+            entityName: 'Vinyls',
+            entityId: saved.id,
+            userId: userId,
+        });
+
         return { id: saved.id };
     }
 
-    async editVinyl(id: string, data: EditVinylType): Promise<void> {
+    async editVinyl(
+        id: string,
+        data: EditVinylType,
+        userId: string
+    ): Promise<void> {
         const result = await this.vinylRepository.update({ id }, data);
         if (result.affected === 0) {
             throw new AppError('Vinyl not found', HTTP_STATUS_CODE.NOT_FOUND);
         }
+        await this.logsService.write({
+            action: LogAction.UPDATE,
+            entityName: 'Vinyls',
+            entityId: id,
+            userId: userId,
+        });
     }
 
-    async deleteVinyl(id: string): Promise<void> {
+    async deleteVinyl(id: string, userId: string): Promise<void> {
         const result = await this.vinylRepository.delete(id);
         if (result.affected === 0) {
             throw new AppError('Vinyl not found', HTTP_STATUS_CODE.NOT_FOUND);
         }
+
+        await this.logsService.write({
+            action: LogAction.DELETE,
+            entityName: 'Vinyls',
+            entityId: id,
+            userId: userId,
+        });
     }
 }

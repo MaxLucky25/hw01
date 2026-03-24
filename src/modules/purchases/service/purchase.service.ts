@@ -18,6 +18,11 @@ import {
     type EventPayloadType,
     PURCHASE_COMPLETE_EVENT,
 } from '../discriber/type/event-payload.type.js';
+import {
+    type ILogsService,
+    LOGS_SERVICE,
+} from '../../logs/service-interface/logs.service.interface.js';
+import { LogAction } from '../../logs/entity/enum/log-action.enum.js';
 
 @Injectable()
 export class PurchaseService {
@@ -28,7 +33,8 @@ export class PurchaseService {
         private readonly dataSource: DataSource,
         private readonly configService: ConfigService,
         private readonly eventEmitter: EventEmitter2,
-        private readonly stripeService: StripeService
+        private readonly stripeService: StripeService,
+        @Inject(LOGS_SERVICE) private readonly logsService: ILogsService
     ) {}
 
     async createCheckoutSession(user: CheckoutUserType, vinylId: string) {
@@ -69,6 +75,13 @@ export class PurchaseService {
             { id: purchase.id },
             { stripeSessionId: session.id }
         );
+
+        await this.logsService.write({
+            action: LogAction.CREATE,
+            entityName: 'Purchase',
+            entityId: purchase.id,
+            userId: user.id,
+        });
 
         return { url: session.url };
     }
@@ -128,6 +141,12 @@ export class PurchaseService {
         if (!purchase) {
             return;
         }
+        await this.logsService.write({
+            action: LogAction.CREATE,
+            entityName: 'Purchase',
+            entityId: purchase.id,
+            userId: purchase.userId,
+        });
 
         const email = session.customer_email;
         if (!email) {

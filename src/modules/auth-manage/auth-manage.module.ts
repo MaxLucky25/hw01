@@ -8,9 +8,10 @@ import { AuthController } from './auth/controller/auth.controller.js';
 import { AuthService } from './auth/service/auth.service.js';
 import { JwtStrategy } from './auth-guards/jwt.strategy.js';
 import { GoogleStrategy } from './auth-guards/google.strategy.js';
+import { LogsModule } from '../logs/logs.module.js';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([User]), CoreModule],
+    imports: [TypeOrmModule.forFeature([User]), CoreModule, LogsModule],
     providers: [AuthService, UserService, JwtStrategy, GoogleStrategy],
     controllers: [UserController, AuthController],
     exports: [UserService, AuthService],

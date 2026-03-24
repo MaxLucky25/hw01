@@ -32,7 +32,7 @@ export class UserController {
     @ApiOperation({ summary: 'Get current user profile' })
     @ApiResponse({
         status: 200,
-        description: 'User profile returned',
+        description: 'User profile with purchases and reviews returned',
     })
     @ApiResponse({ status: 401, description: 'Unauthorized' })
     @UseGuards(AuthGuard('jwt'))

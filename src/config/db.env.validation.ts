@@ -3,7 +3,7 @@ import Joi from 'joi';
 import { HTTP_STATUS_CODE } from '../core/constants/status-code.constants.js';
 import { AppError } from '../core/typed-error/app-error.js';
 
-export const DbConfig = registerAs('db', () => {
+export function getDbEnv() {
     const configs = {
         host: {
             value: process.env.DB_HOST,
@@ -56,4 +56,5 @@ export const DbConfig = registerAs('db', () => {
     }
 
     return value;
-});
+}
+export const DbConfig = registerAs('db', () => getDbEnv());

@@ -8,7 +8,8 @@ export interface IVinylService {
     saveVinyl(
         vinylId: string,
         payload: UpdateDataFromReview,
-        manager: EntityManager
+        manager: EntityManager,
+        userId: string
     ): Promise<void>;
 
     getByIdOrFail(id: string): Promise<Vinyl>;

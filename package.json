@@ -37,6 +37,7 @@
         "@types/bcrypt": "^6.0.0",
         "bcrypt": "^6.0.0",
         "class-transformer-validator": "^0.9.1",
+        "dotenv": "^17.3.1",
         "globals": "^17.4.0",
         "joi": "^18.0.2",
         "mysql2": "^3.20.0",

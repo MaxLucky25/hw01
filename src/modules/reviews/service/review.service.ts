@@ -11,6 +11,11 @@ import {
     type IVinylService,
     VINYL_SERVICE,
 } from '../../vinyls/interface/service-interface/vinyl-service.interface.js';
+import {
+    type ILogsService,
+    LOGS_SERVICE,
+} from '../../logs/service-interface/logs.service.interface.js';
+import { LogAction } from '../../logs/entity/enum/log-action.enum.js';
 
 @Injectable()
 export class ReviewService {
@@ -20,7 +25,8 @@ export class ReviewService {
         @Inject(VINYL_SERVICE)
         private readonly vinylService: IVinylService,
         @InjectDataSource()
-        private readonly dataSource: DataSource
+        private readonly dataSource: DataSource,
+        @Inject(LOGS_SERVICE) private readonly logsService: ILogsService
     ) {}
 
     async createReview(
@@ -51,13 +57,25 @@ export class ReviewService {
         await this.dataSource.transaction(async (manager) => {
             await manager.save(Review, review);
             const payload = await this.getPayloadForVinyls(manager, vinylId);
-            await this.vinylService.saveVinyl(vinylId, payload, manager);
+            await this.vinylService.saveVinyl(
+                vinylId,
+                payload,
+                manager,
+                userId
+            );
+        });
+
+        await this.logsService.write({
+            action: LogAction.CREATE,
+            entityName: 'Review',
+            entityId: review.id,
+            userId: userId,
         });
 
         return { id: review.id };
     }
 
-    async deleteReview(id: string) {
+    async deleteReview(id: string, userId: string) {
         const review = await this.reviewRepository.findOne({ where: { id } });
         if (!review) {
             throw new AppError('Review not found', HTTP_STATUS_CODE.NOT_FOUND);
@@ -67,7 +85,19 @@ export class ReviewService {
         await this.dataSource.transaction(async (manager) => {
             await manager.delete(Review, id);
             const payload = await this.getPayloadForVinyls(manager, vinylId);
-            await this.vinylService.saveVinyl(vinylId, payload, manager);
+            await this.vinylService.saveVinyl(
+                vinylId,
+                payload,
+                manager,
+                userId
+            );
+        });
+
+        await this.logsService.write({
+            action: LogAction.DELETE,
+            entityName: 'Review',
+            entityId: review.id,
+            userId: userId,
         });
     }
 

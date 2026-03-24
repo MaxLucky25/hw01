@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../../user/entity/user.entity.js';
 import type { Repository } from 'typeorm';
@@ -8,13 +8,19 @@ import { HTTP_STATUS_CODE } from '../../../../core/constants/status-code.constan
 import { UserRole } from '../../user/entity/enum/user-role.enum.js';
 import jwt from 'jsonwebtoken';
 import type { GoogleUserInterface } from '../interface/google-user.interface.js';
+import { LogAction } from '../../../logs/entity/enum/log-action.enum.js';
+import {
+    type ILogsService,
+    LOGS_SERVICE,
+} from '../../../logs/service-interface/logs.service.interface.js';
 
 @Injectable()
 export class AuthService {
     constructor(
         @InjectRepository(User)
         private readonly userRepository: Repository<User>,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
+        @Inject(LOGS_SERVICE) private readonly logsService: ILogsService
     ) {}
 
     async loginByGoogle(googleUser: GoogleUserInterface) {
@@ -38,9 +44,17 @@ export class AuthService {
                 email: googleUser.email,
                 role: UserRole.USER,
             });
+
         }
 
         await this.userRepository.save(user);
+
+        await this.logsService.write({
+            action: LogAction.CREATE,
+            entityName: 'User',
+            entityId: user.id,
+            userId: user.id,
+        });
 
         const payload = { sub: user.id, role: user.role, serial: user.serial };
         const jwtSecret = this.configService.get('app.jwtSecret');
@@ -59,5 +73,12 @@ export class AuthService {
 
         user.serial += 1;
         await this.userRepository.save(user);
+
+        await this.logsService.write({
+            action: LogAction.UPDATE,
+            entityName: 'User',
+            entityId: user.id,
+            userId: userId,
+        });
     }
 }

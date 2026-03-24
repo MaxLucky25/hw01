@@ -11,6 +11,7 @@ import { ReviewModule } from './modules/reviews/review.module.js';
 import { IntegrateEnvConfig } from './config/integrate.env.validation.js';
 import { PurchaseModule } from './modules/purchases/purchase.module.js';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { LogsModule } from './modules/logs/logs.module.js';
 
 const configModule = ConfigModule.forRoot({
     isGlobal: true,
@@ -33,6 +34,7 @@ const typeOrmModule = TypeOrmModule.forRootAsync({
         VinylModule,
         ReviewModule,
         PurchaseModule,
+        LogsModule,
     ],
 })
 export class AppModule {}

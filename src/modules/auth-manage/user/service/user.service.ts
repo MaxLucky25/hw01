@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../../../../core/typed-error/app-error.js';
 import { HTTP_STATUS_CODE } from '../../../../core/constants/status-code.constants.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -8,12 +8,16 @@ import type { UserInterface } from '../interface/user.interface.js';
 import type { UpdateUserType } from '../types/user.types.js';
 import { ProfileMapToViewDto } from '../dto/profile/profile-view.dto.js';
 import type { ProfileViewType } from '../types/profile/profile-view.type.js';
+import type { LogsService } from '../../../logs/service/logs.service.js';
+import { LOGS_SERVICE } from '../../../logs/service-interface/logs.service.interface.js';
+import { LogAction } from '../../../logs/entity/enum/log-action.enum.js';
 
 @Injectable()
 export class UserService {
     constructor(
         @InjectRepository(User)
-        private readonly userRepository: Repository<User>
+        private readonly userRepository: Repository<User>,
+        @Inject(LOGS_SERVICE) private readonly logsService: LogsService
     ) {}
 
     async findById(id: string): Promise<UserInterface | null> {
@@ -44,6 +48,13 @@ export class UserService {
         if (result.affected === 0) {
             throw new AppError('Profile not found', HTTP_STATUS_CODE.NOT_FOUND);
         }
+
+        await this.logsService.write({
+            action: LogAction.UPDATE,
+            entityName: 'User',
+            entityId: id,
+            userId: id,
+        });
     }
 
     async deleteProfile(id: string): Promise<void> {
@@ -51,5 +62,12 @@ export class UserService {
         if (result.affected === 0) {
             throw new AppError('Profile not found', HTTP_STATUS_CODE.NOT_FOUND);
         }
+
+        await this.logsService.write({
+            action: LogAction.DELETE,
+            entityName: 'User',
+            entityId: id,
+            userId: id,
+        });
     }
 }

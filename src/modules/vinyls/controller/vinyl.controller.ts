@@ -8,6 +8,7 @@ import {
     Patch,
     Post,
     Query,
+    Req,
     UseGuards,
 } from '@nestjs/common';
 import { VinylService } from '../service/vinyl.service.js';
@@ -19,6 +20,7 @@ import {
     ApiOperation,
     ApiQuery,
     ApiResponse,
+    ApiTags,
 } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminGuard } from '../../../core/guards/admin-guard.js';
@@ -26,7 +28,9 @@ import { EditVinylDto } from '../dto/edit-vinyl.dto.js';
 import { VinylsQueryParams } from '../dto/vinyls-query-param.dto.js';
 import { OptionalJwtGuard } from '../../../core/guards/optional-jwt.guard.js';
 import { IsAuthenticated } from '../decorator/optional-user.decorator.js';
+import type { ITypedRequest } from '../../../core/interface/typed-request.js';
 
+@ApiTags('Vinyls')
 @Controller('vinyls')
 export class VinylController {
     constructor(private readonly vinylService: VinylService) {}
@@ -59,8 +63,12 @@ export class VinylController {
     @ApiResponse({ status: 403, description: 'Forbidden not allowed access' })
     @UseGuards(AuthGuard('jwt'), AdminGuard)
     @HttpCode(HTTP_STATUS_CODE.CREATED)
-    async createVinyl(@Body() body: CreateVinylDto): Promise<{ id: string }> {
-        const vinyl = await this.vinylService.createVinyl(body);
+    async createVinyl(
+        @Req() req: ITypedRequest,
+        @Body() body: CreateVinylDto
+    ): Promise<{ id: string }> {
+        const userId = req.user.id;
+        const vinyl = await this.vinylService.createVinyl(body, userId);
         return { id: vinyl.id };
     }
 
@@ -76,8 +84,13 @@ export class VinylController {
     @ApiResponse({ status: 403, description: 'Forbidden not allowed access' })
     @UseGuards(AuthGuard('jwt'), AdminGuard)
     @HttpCode(HTTP_STATUS_CODE.NO_CONTENT)
-    async editVinyl(@Param('id') id: string, @Body() body: EditVinylDto) {
-        await this.vinylService.editVinyl(id, body);
+    async editVinyl(
+        @Req() req: ITypedRequest,
+        @Param('id') id: string,
+        @Body() body: EditVinylDto
+    ) {
+        const userId = req.user.id;
+        await this.vinylService.editVinyl(id, body, userId);
     }
 
     @Delete('admin/delete/:id')
@@ -91,7 +104,8 @@ export class VinylController {
     @ApiResponse({ status: 404, description: 'Not found' })
     @UseGuards(AuthGuard('jwt'), AdminGuard)
     @HttpCode(HTTP_STATUS_CODE.NO_CONTENT)
-    async deleteVinyl(@Param('id') id: string) {
-        await this.vinylService.deleteVinyl(id);
+    async deleteVinyl(@Req() req: ITypedRequest, @Param('id') id: string) {
+        const userId = req.user.id;
+        await this.vinylService.deleteVinyl(id, userId);
     }
 }

@@ -21,10 +21,12 @@ import {
     ApiOperation,
     ApiQuery,
     ApiResponse,
+    ApiTags,
 } from '@nestjs/swagger';
 import { AdminGuard } from '../../../core/guards/admin-guard.js';
 import { BaseQueryParam } from '../../../core/dto/base-query.dto.js';
 
+@ApiTags('Reviews')
 @Controller('review')
 export class ReviewController {
     constructor(private readonly reviewService: ReviewService) {}
@@ -65,8 +67,9 @@ export class ReviewController {
     @ApiResponse({ status: 404, description: 'Not found' })
     @UseGuards(AuthGuard('jwt'), AdminGuard)
     @HttpCode(HTTP_STATUS_CODE.NO_CONTENT)
-    async deleteReview(@Param('id') id: string) {
-        await this.reviewService.deleteReview(id);
+    async deleteReview(@Req() req: ITypedRequest, @Param('id') id: string) {
+        const userId = req.user.id;
+        await this.reviewService.deleteReview(id, userId);
     }
 
     @Get('getAll/:id')
