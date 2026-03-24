@@ -8,11 +8,14 @@ import { CoreModule } from './core/core-module.js';
 import { AuthManageModule } from './modules/auth-manage/auth-manage.module.js';
 import { VinylModule } from './modules/vinyls/vinyl.module.js';
 import { ReviewModule } from './modules/reviews/review.module.js';
+import { IntegrateEnvConfig } from './config/integrate.env.validation.js';
+import { PurchaseModule } from './modules/purchases/purchase.module.js';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 const configModule = ConfigModule.forRoot({
     isGlobal: true,
     envFilePath: `.env.${process.env.NODE_ENV ?? 'testing'}`,
-    load: [AppConfig, DbConfig],
+    load: [AppConfig, DbConfig, IntegrateEnvConfig],
 });
 const typeOrmModule = TypeOrmModule.forRootAsync({
     imports: [ConfigModule],
@@ -22,12 +25,14 @@ const typeOrmModule = TypeOrmModule.forRootAsync({
 
 @Module({
     imports: [
+        EventEmitterModule.forRoot(),
         CoreModule,
         configModule,
         typeOrmModule,
         AuthManageModule,
         VinylModule,
         ReviewModule,
+        PurchaseModule,
     ],
 })
 export class AppModule {}

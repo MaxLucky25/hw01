@@ -11,9 +11,13 @@ import {
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     constructor(configService: ConfigService) {
         super({
-            clientID: configService.getOrThrow<string>('app.googleId'),
-            clientSecret: configService.getOrThrow<string>('app.googleSecret'),
-            callbackURL: configService.getOrThrow<string>('app.callbackUrl'),
+            clientID: configService.getOrThrow<string>('integrate.googleId'),
+            clientSecret: configService.getOrThrow<string>(
+                'integrate.googleSecret'
+            ),
+            callbackURL: configService.getOrThrow<string>(
+                'integrate.callbackUrl'
+            ),
             scope: ['email', 'profile'],
         });
     }

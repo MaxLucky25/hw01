@@ -6,7 +6,7 @@ export interface VinylInterface {
     name: string;
     authorName: string;
     description: string;
-    firstReview: string;
+    firstReviewId: string;
     createdAt: Date;
     updatedAt: Date;
 }

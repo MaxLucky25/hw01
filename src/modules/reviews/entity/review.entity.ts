@@ -8,6 +8,7 @@ import {
     type Relation,
 } from 'typeorm';
 import { Vinyl } from '../../vinyls/entity/vinyls.entity.js';
+import { User } from '../../auth-manage/user/entity/user.entity.js';
 
 @Entity('reviews')
 export class Review {
@@ -20,10 +21,10 @@ export class Review {
     @Column({ name: 'vinyl_id' })
     vinylId: string;
 
-    @Column({ name: 'vinyl_scores' })
+    @Column({ type: 'int', unsigned: true })
     score: number;
 
-    @Column()
+    @Column({ type: 'text' })
     comment: string;
 
     @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
@@ -32,4 +33,8 @@ export class Review {
     @ManyToOne(() => Vinyl, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'vinyl_id' })
     vinyl: Relation<Vinyl>;
+
+    @ManyToOne(() => User, (user) => user.reviews, { onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'user_id' })
+    user: Relation<User>;
 }

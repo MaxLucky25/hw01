@@ -2,10 +2,14 @@ import {
     Column,
     CreateDateColumn,
     Entity,
+    OneToMany,
     PrimaryGeneratedColumn,
+    type Relation,
     UpdateDateColumn,
 } from 'typeorm';
 import { UserRole } from './enum/user-role.enum.js';
+import { Purchase } from '../../../purchases/entity/purchase.entity.js';
+import { Review } from '../../../reviews/entity/review.entity.js';
 
 @Entity('users')
 export class User {
@@ -33,7 +37,7 @@ export class User {
     @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
     role: UserRole;
 
-    @Column({ default: 0 })
+    @Column({ unsigned: true, default: 0 })
     serial: number;
 
     @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
@@ -41,4 +45,10 @@ export class User {
 
     @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
     updatedAt: Date;
+
+    @OneToMany(() => Review, (review) => review.user)
+    reviews: Relation<Review[]>;
+
+    @OneToMany(() => Purchase, (purchase) => purchase.user)
+    purchases: Relation<Purchase[]>;
 }

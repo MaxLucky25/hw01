@@ -21,30 +21,6 @@ export const AppConfig = registerAs('app', () => {
             value: process.env.JWT_EXPIRES_IN,
             joi: Joi.string().default('1h'),
         },
-        salt: {
-            value: process.env.SALT,
-            joi: Joi.number().default(10),
-        },
-        emailUser: {
-            value: process.env.EMAIL_USER,
-            joi: Joi.string().default('Email'),
-        },
-        emailPassword: {
-            value: process.env.EMAIL_PASSWORD,
-            joi: Joi.string().default('Password'),
-        },
-        googleId: {
-            value: process.env.GOOGLE_ID,
-            joi: Joi.string().default('ID'),
-        },
-        googleSecret: {
-            value: process.env.GOOGLE_SECRET,
-            joi: Joi.string().default('Secret'),
-        },
-        callbackUrl: {
-            value: process.env.CALLBACK_URL,
-            joi: Joi.string().default('http://localhost:3000'),
-        },
     };
 
     const values = {
@@ -52,12 +28,6 @@ export const AppConfig = registerAs('app', () => {
         port: configs.port.value,
         jwtSecret: configs.jwtSecret.value,
         jwtExpiresIn: configs.jwtExpiresIn.value,
-        salt: configs.salt.value,
-        emailUser: configs.emailUser.value,
-        emailPassword: configs.emailPassword.value,
-        googleId: configs.googleId.value,
-        googleSecret: configs.googleSecret.value,
-        callbackUrl: configs.callbackUrl.value,
     };
 
     const schema = Joi.object({
@@ -65,12 +35,6 @@ export const AppConfig = registerAs('app', () => {
         port: configs.port.joi,
         jwtSecret: configs.jwtSecret.joi,
         jwtExpiresIn: configs.jwtExpiresIn.joi,
-        salt: configs.salt.joi,
-        emailUser: configs.emailUser.joi,
-        emailPassword: configs.emailPassword.joi,
-        googleId: configs.googleId.joi,
-        googleSecret: configs.googleSecret.joi,
-        callbackUrl: configs.callbackUrl.joi,
     });
 
     const { error, value } = schema.validate(values, {

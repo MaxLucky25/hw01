@@ -10,7 +10,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { AuthService } from '../service/auth.service.js';
 import type { ITypedRequest } from '../../../../core/interface/typed-request.js';
 import { HTTP_STATUS_CODE } from '../../../../core/constants/status-code.constants.js';
-import type { ITypedGoogleReq } from '../../../../core/interface/typed-google-req.js';
+import type { ITypedGoogleReq } from '../../../../core/interface/typed-google.req.js';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('auth')

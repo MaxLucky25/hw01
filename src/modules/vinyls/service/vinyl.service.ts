@@ -18,6 +18,14 @@ export class VinylService implements IVinylService {
         private readonly vinylRepository: Repository<Vinyl>
     ) {}
 
+    async getByIdOrFail(id: string): Promise<Vinyl> {
+        const vinyl = await this.vinylRepository.findOne({ where: { id: id } });
+        if (!vinyl) {
+            throw new AppError('Vinyl not found', HTTP_STATUS_CODE.NOT_FOUND);
+        }
+        return vinyl;
+    }
+
     async saveVinyl(
         vinylId: string,
         payload: UpdateDataFromReview,
@@ -45,21 +53,15 @@ export class VinylService implements IVinylService {
             });
         }
 
-        if (isAuth && query.sortBy) {
-            const orderByMap = {
-                [VinylSortBy.Name]: 'vinyls.name',
-                [VinylSortBy.Price]: 'vinyls.price',
-                [VinylSortBy.AuthorName]: 'vinyls.authorName',
-                [VinylSortBy.CreatedAt]: 'vinyls.createdAt',
-            };
-            const sortFields = orderByMap[query.sortBy];
-            const direction = query.sortDirection.toUpperCase() as
-                | 'ASC'
-                | 'DESC';
-            qb.orderBy(sortFields, direction);
-        } else {
-            qb.orderBy('vinyls.createdAt', 'DESC');
-        }
+        const orderByMap = {
+            [VinylSortBy.Name]: 'vinyls.name',
+            [VinylSortBy.Price]: 'vinyls.price',
+            [VinylSortBy.AuthorName]: 'vinyls.authorName',
+            [VinylSortBy.CreatedAt]: 'vinyls.createdAt',
+        };
+        const sortFields = orderByMap[query.sortBy];
+        const direction = query.sortDirection.toUpperCase() as 'ASC' | 'DESC';
+        qb.orderBy(sortFields, direction);
 
         qb.leftJoinAndSelect('vinyls.firstReview', 'firstReview')
             .skip(query.skip())

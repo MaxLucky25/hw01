@@ -20,7 +20,7 @@ import {
 import { HTTP_STATUS_CODE } from '../../../../core/constants/status-code.constants.js';
 import type { ITypedRequest } from '../../../../core/interface/typed-request.js';
 import { AuthGuard } from '@nestjs/passport';
-import type { UserInterface } from '../interface/user.interface.js';
+import type { ProfileViewType } from '../types/profile/profile-view.type.js';
 
 @ApiTags('Users')
 @Controller('users')
@@ -37,7 +37,7 @@ export class UserController {
     @ApiResponse({ status: 401, description: 'Unauthorized' })
     @UseGuards(AuthGuard('jwt'))
     @HttpCode(HTTP_STATUS_CODE.OK)
-    async getProfile(@Req() req: ITypedRequest): Promise<UserInterface> {
+    async getProfile(@Req() req: ITypedRequest): Promise<ProfileViewType> {
         return await this.userService.profile(req.user.id);
     }
 

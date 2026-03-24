@@ -6,7 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { AppLogger } from './core/logger/logger.js';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule, { rawBody: true });
 
     validationPipeSetup(app);
     swaggerConfig(app);

@@ -6,6 +6,8 @@ import { User } from '../entity/user.entity.js';
 import { Repository } from 'typeorm';
 import type { UserInterface } from '../interface/user.interface.js';
 import type { UpdateUserType } from '../types/user.types.js';
+import { ProfileMapToViewDto } from '../dto/profile/profile-view.dto.js';
+import type { ProfileViewType } from '../types/profile/profile-view.type.js';
 
 @Injectable()
 export class UserService {
@@ -18,13 +20,23 @@ export class UserService {
         return await this.userRepository.findOne({ where: { id } });
     }
 
-    async profile(id: string): Promise<UserInterface> {
-        const user = await this.userRepository.findOne({ where: { id } });
+    async profile(id: string): Promise<ProfileViewType> {
+        const user = await this.userRepository.findOne({
+            where: { id },
+            relations: {
+                reviews: { vinyl: true },
+                purchases: { vinyl: true },
+            },
+            order: {
+                reviews: { createdAt: 'DESC' },
+                purchases: { createdAt: 'DESC' },
+            },
+        });
 
         if (!user) {
             throw new AppError('User not found', HTTP_STATUS_CODE.NOT_FOUND);
         }
-        return user;
+        return ProfileMapToViewDto(user);
     }
 
     async updateProfile(id: string, dto: UpdateUserType): Promise<void> {
