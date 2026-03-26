@@ -5,3 +5,4 @@
 .env.testing
 .husky/_/
 /logs
+/coverage

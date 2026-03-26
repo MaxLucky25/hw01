@@ -46,7 +46,7 @@ export class VinylService implements IVinylService {
 
         await this.logsService.write({
             action: LogAction.UPDATE,
-            entityName: 'Vinyls',
+            entityName: 'Vinyl',
             entityId: vinylId,
             userId: userId,
         });
@@ -107,7 +107,7 @@ export class VinylService implements IVinylService {
 
         await this.logsService.write({
             action: LogAction.CREATE,
-            entityName: 'Vinyls',
+            entityName: 'Vinyl',
             entityId: saved.id,
             userId: userId,
         });
@@ -126,7 +126,7 @@ export class VinylService implements IVinylService {
         }
         await this.logsService.write({
             action: LogAction.UPDATE,
-            entityName: 'Vinyls',
+            entityName: 'Vinyl',
             entityId: id,
             userId: userId,
         });
@@ -140,7 +140,7 @@ export class VinylService implements IVinylService {
 
         await this.logsService.write({
             action: LogAction.DELETE,
-            entityName: 'Vinyls',
+            entityName: 'Vinyl',
             entityId: id,
             userId: userId,
         });

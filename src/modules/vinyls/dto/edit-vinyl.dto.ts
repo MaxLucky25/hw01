@@ -3,6 +3,7 @@ import {
     IsOptional,
     IsString,
     MaxLength,
+    Min,
     MinLength,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
@@ -13,12 +14,14 @@ import {
     DESCRIPTION_MIN_LENGTH,
     NAME_MAX_LENGTH,
     NAME_MIN_LENGTH,
+    PRICE_MIN_LENGTH,
 } from './constraints/vinyl.constraints.js';
 
 export class EditVinylDto {
     @ApiPropertyOptional({ example: '1000' })
     @IsOptional()
     @IsInt()
+    @Min(PRICE_MIN_LENGTH)
     price: number;
 
     @ApiPropertyOptional({

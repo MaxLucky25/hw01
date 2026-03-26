@@ -55,6 +55,7 @@ export class ReviewService {
         });
 
         await this.dataSource.transaction(async (manager) => {
+            await this.vinylService.getByIdOrFail(vinylId);
             await manager.save(Review, review);
             const payload = await this.getPayloadForVinyls(manager, vinylId);
             await this.vinylService.saveVinyl(

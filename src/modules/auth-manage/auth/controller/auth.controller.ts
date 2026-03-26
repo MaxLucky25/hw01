@@ -34,7 +34,7 @@ export class AuthController {
         status: 200,
         description: 'SSO successful, returns JWT token',
     })
-    @ApiResponse({ status: 401, description: 'Google authentication failed' })
+    @ApiResponse({ status: 302, description: 'Google authentication failed' })
     @UseGuards(AuthGuard('google'))
     @HttpCode(HTTP_STATUS_CODE.OK)
     async googleAuthRedirect(@Req() req: ITypedGoogleReq) {

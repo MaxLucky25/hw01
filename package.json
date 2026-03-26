@@ -19,7 +19,9 @@
         "migration:create": "typeorm-ts-node-esm migration:create src/migrations/NewMigration",
         "migration:run": "typeorm-ts-node-esm migration:run -d src/config/db/data-source.ts",
         "migration:revert": "typeorm-ts-node-esm migration:revert -d src/config/db/data-source.ts",
-        "migration:show": "typeorm-ts-node-esm migration:show -d src/config/db/data-source.ts"
+        "migration:show": "typeorm-ts-node-esm migration:show -d src/config/db/data-source.ts",
+        "test": "node --test --test-concurrency=1 --loader ts-node/esm **/*.test.ts",
+        "test:coverage": "c8 --extension ts --reporter=text --reporter=html node --test --test-concurrency=1 --loader ts-node/esm **/*.test.ts"
     },
     "keywords": [],
     "author": "",
@@ -55,6 +57,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@nestjs/testing": "^11.1.17",
         "@types/eslint__js": "^8.42.3",
         "@types/joi": "^17.2.2",
         "@types/node": "^25.5.0",
@@ -62,6 +65,8 @@
         "@types/passport-google-oauth20": "^2.0.17",
         "@types/passport-jwt": "^4.0.1",
         "@types/stripe": "^8.0.416",
+        "@types/supertest": "^7.2.0",
+        "c8": "^11.0.0",
         "cross-env": "^10.1.0",
         "eslint": "^10.0.3",
         "eslint-config-prettier": "^10.1.8",
@@ -69,6 +74,8 @@
         "husky": "^9.1.7",
         "lint-staged": "^16.4.0",
         "prettier": "^3.8.1",
+        "supertest": "^7.2.2",
+        "ts-mockito": "^2.6.1",
         "ts-node": "^10.9.2",
         "ts-node-dev": "^2.0.0",
         "typescript": "^5.9.3",
